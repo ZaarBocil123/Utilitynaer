@@ -16,7 +16,7 @@ Client-side utility mod: Freecam, Zoom, X-Ray, Fast Crystal, Fast EXP, Fast Obsi
 ## Notes
 - X-Ray uses vanilla chunk rendering; not compatible with Sodium.
 - Use X-Ray / Freecam / Fast* only where server rules allow.
-- Mixins use `defaultRequire: 0`: if a target changes, the feature is skipped and a warning is logged.
+- Mixin handlers are written for the exact 1.21.4 signatures; a wrong descriptor makes the game crash at launch (see latest.log).
 
 ## Build tanpa PC (GitHub Actions)
 Upload folder project ke repo GitHub -> tab Actions -> "Build Crystal Hub" -> unduh artifact `crystalhub-jar`

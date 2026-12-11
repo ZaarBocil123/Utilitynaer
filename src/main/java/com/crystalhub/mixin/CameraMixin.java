@@ -23,11 +23,15 @@ public abstract class CameraMixin {
     @Inject(method = "update", at = @At("TAIL"), require = 0)
     private void crystalhub$freecam(BlockView area, Entity focusedEntity, boolean thirdPerson,
                                     boolean inverseView, float tickDelta, CallbackInfo ci) {
-        if (!FreecamModule.isActive()) return;
-        FreecamModule fc = CrystalHubClient.module(FreecamModule.class);
-        if (fc == null) return;
-        this.setRotation(fc.getYaw(), fc.getPitch());
-        this.setPos(fc.getX(tickDelta), fc.getY(tickDelta), fc.getZ(tickDelta));
+        try {
+            if (!FreecamModule.isActive()) return;
+            FreecamModule fc = CrystalHubClient.module(FreecamModule.class);
+            if (fc == null) return;
+            this.setRotation(fc.getYaw(), fc.getPitch());
+            this.setPos(fc.getX(tickDelta), fc.getY(tickDelta), fc.getZ(tickDelta));
+        } catch (Throwable ignored) {
+            // never break rendering
+        }
     }
 
     /** Makes the real player model visible while the camera is detached. */
