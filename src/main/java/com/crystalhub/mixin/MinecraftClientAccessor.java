@@ -1,4 +1,4 @@
-package com.utilitynaer.mixin;
+package com.crystalhub.mixin;
 
 import net.minecraft.client.MinecraftClient;
 import org.spongepowered.asm.mixin.Mixin;
@@ -7,8 +7,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(MinecraftClient.class)
 public interface MinecraftClientAccessor {
     @Accessor("itemUseCooldown")
-    void utilitynaer$setItemUseCooldown(int value);
+    int crystalhub$getItemUseCooldown();
 
-    @Accessor("attackCooldown")
-    void utilitynaer$setAttackCooldown(int value);
+    @Accessor("itemUseCooldown")
+    void crystalhub$setItemUseCooldown(int value);
 }

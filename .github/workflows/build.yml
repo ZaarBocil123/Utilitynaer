@@ -1,7 +1,9 @@
-name: build
+name: Build Crystal Hub
+
 on:
-  workflow_dispatch:
   push:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,10 +16,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.12
-      - run: gradle build
+      - name: Build
+        run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: utilitynaer-jar
-          path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+          name: crystalhub-jar
+          path: build/libs/*.jar

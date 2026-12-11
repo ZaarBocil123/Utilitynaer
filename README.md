@@ -1,11 +1,24 @@
-# UtilityNaer (Fabric 1.21.4)
+# Crystal Hub (Fabric 1.21.4)
 
-Client-side mod. Keys (rebindable in Controls > UtilityNaer):
+Client-side utility mod: Freecam, Zoom, X-Ray, Fast Crystal, Fast EXP, Fast Obsidian, ClickGUI, HUD.
 
-- C (hold): Zoom, scroll wheel while holding = zoom level
-- H: Freecam (WASD, Space up, Shift down, Ctrl faster)
-- J: Chest ESP (chest, trapped chest, ender chest, barrel, shulker)
-- K: Fast Crystal (removes click delay for placing/hitting end crystals)
+## Build
+1. Java 21 + IntelliJ IDEA -> File > Open > this folder (import as Gradle project).
+2. `gradle-wrapper.jar` is NOT included. Generate it once: `gradle wrapper --gradle-version 8.12`
+   (or let IntelliJ sync the project, then run `./gradlew build`).
+3. Output JAR: `build/libs/crystalhub-1.0.0.jar` (put it in `mods/` with Fabric API).
 
-Build: `gradle build` (JDK 21) -> build/libs/utilitynaer-1.0.0.jar
-Or push to GitHub and run the "build" workflow.
+## Use
+- RIGHT SHIFT opens ClickGUI (rebindable in Controls > Crystal Hub).
+- LMB module = toggle, RMB = settings, MMB = bind key. Type to search.
+- Zoom default key: C. Config: `config/crystalhub.json`.
+
+## Notes
+- X-Ray uses vanilla chunk rendering; not compatible with Sodium.
+- Use X-Ray / Freecam / Fast* only where server rules allow.
+- Mixins use `defaultRequire: 0`: if a target changes, the feature is skipped and a warning is logged.
+
+## Build tanpa PC (GitHub Actions)
+Upload folder project ke repo GitHub -> tab Actions -> "Build Crystal Hub" -> unduh artifact `crystalhub-jar`
+(JAR utama adalah `crystalhub-1.0.0.jar`, bukan yang `-sources`). Workflow memakai Gradle 8.12 langsung,
+jadi `gradle-wrapper.jar` tidak diperlukan.

@@ -1,18 +1,20 @@
 {
   "schemaVersion": 1,
-  "id": "utilitynaer",
+  "id": "crystalhub",
   "version": "${version}",
-  "name": "UtilityNaer",
-  "description": "Zoom, Freecam, Chest ESP, Fast Crystal.",
-  "authors": ["Naer"],
+  "name": "Crystal Hub",
+  "description": "Modular utility client with ClickGUI and HUD: Freecam, Zoom, X-Ray, Fast Crystal, Fast EXP, Fast Obsidian.",
+  "authors": ["Crystal Hub"],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["com.utilitynaer.UtilityNaerClient"]
+    "client": ["com.crystalhub.CrystalHubClient"]
   },
-  "mixins": ["utilitynaer.mixins.json"],
+  "mixins": [
+    { "config": "crystalhub.mixins.json", "environment": "client" }
+  ],
   "depends": {
-    "fabricloader": ">=0.16.10",
+    "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.4",
     "java": ">=21",
     "fabric-api": "*"

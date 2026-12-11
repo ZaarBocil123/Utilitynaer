@@ -1,18 +1,17 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.utilitynaer.mixin",
+  "package": "com.crystalhub.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BlockMixin",
     "CameraMixin",
     "EntityMixin",
     "GameRendererMixin",
-    "KeyBindingAccessor",
-    "KeyBindingMixin",
     "MinecraftClientAccessor",
-    "MouseMixin"
+    "ClientPlayerInteractionManagerAccessor"
   ],
   "injectors": {
-    "defaultRequire": 1
+    "defaultRequire": 0
   }
 }
