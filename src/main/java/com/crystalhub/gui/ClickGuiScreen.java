@@ -11,7 +11,6 @@ import com.crystalhub.core.setting.NumberSetting;
 import com.crystalhub.core.setting.Setting;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.option.KeyBinding;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFW;
@@ -35,7 +34,6 @@ public class ClickGuiScreen extends Screen {
 
     private final ModuleManager moduleManager;
     private final ConfigManager config;
-    private final KeyBinding openKey;
     private final List<Panel> panels = new ArrayList<>();
 
     private String search = "";
@@ -53,11 +51,10 @@ public class ClickGuiScreen extends Screen {
     private NumberSetting draggingSlider;
     private int sliderX, sliderW;
 
-    public ClickGuiScreen(ModuleManager moduleManager, ConfigManager config, KeyBinding openKey) {
+    public ClickGuiScreen(ModuleManager moduleManager, ConfigManager config) {
         super(Text.literal("Crystal Hub"));
         this.moduleManager = moduleManager;
         this.config = config;
-        this.openKey = openKey;
 
         for (Category category : Category.values()) panels.add(new CategoryPanel(category));
         for (Panel p : panels) {
@@ -159,7 +156,7 @@ public class ClickGuiScreen extends Screen {
         } else if (hoveredModule != null) {
             msg = hoveredModule.getName() + ": " + hoveredModule.getDescription();
         } else {
-            msg = "LMB toggle  |  RMB settings & keybind  |  scroll long panels  |  type to search  |  ESC close";
+            msg = "LMB toggle  |  RMB settings & keybind  |  scroll long panels  |  type to search  |  F9 / ESC close";
         }
         int w = textRenderer.getWidth(msg);
         text(ctx, msg, (width - w) / 2, height - 14, Theme.SILVER, a);
@@ -230,8 +227,8 @@ public class ClickGuiScreen extends Screen {
             if (keyCode == GLFW.GLFW_KEY_BACKSPACE || keyCode == GLFW.GLFW_KEY_DELETE) {
                 moduleManager.bind(bindingModule, -1);
             } else if (keyCode != GLFW.GLFW_KEY_ESCAPE) {
-                if (openKey != null && openKey.matchesKey(keyCode, scanCode)) {
-                    showNotice("That key opens the GUI - choose another");
+                if (keyCode == com.crystalhub.CrystalHubClient.OPEN_GUI_KEY) {
+                    showNotice("F9 opens the GUI - choose another");
                 } else {
                     ClientModule previous = moduleManager.owner(keyCode);
                     moduleManager.bind(bindingModule, keyCode);
@@ -244,6 +241,10 @@ public class ClickGuiScreen extends Screen {
             config.save();
             return true;
         }
+        if (keyCode == com.crystalhub.CrystalHubClient.OPEN_GUI_KEY) {
+            close();
+            return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             if (!search.isEmpty()) {
                 search = "";
@@ -254,10 +255,6 @@ public class ClickGuiScreen extends Screen {
         }
         if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
             if (!search.isEmpty()) search = search.substring(0, search.length() - 1);
-            return true;
-        }
-        if (search.isEmpty() && openKey != null && openKey.matchesKey(keyCode, scanCode)) {
-            close();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);

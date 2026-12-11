@@ -9,7 +9,7 @@ Client-side utility mod: Freecam, Zoom, Fast Crystal, Fast EXP, Fast Obsidian, C
 3. Output JAR: `build/libs/crystalhub-1.0.0.jar` (put it in `mods/` with Fabric API).
 
 ## Use
-- RIGHT SHIFT opens ClickGUI (rebindable in Controls > Crystal Hub).
+- F9 opens and closes the ClickGUI.
 - LMB module = toggle, RMB = open module settings (Keybind is the first row there). Type to search.
 - Zoom default key: C. Config: `config/crystalhub.json`.
 

@@ -70,6 +70,7 @@ public class ModuleManager {
         for (ClientModule m : modules.values()) {
             int k = m.getKey();
             if (k < 0) continue;
+            if (k == com.crystalhub.CrystalHubClient.OPEN_GUI_KEY) { m.setKey(-1); continue; }
             if (owners.containsKey(k)) m.setKey(-1); else owners.put(k, m);
         }
     }

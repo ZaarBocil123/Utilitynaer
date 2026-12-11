@@ -11,12 +11,10 @@ import com.crystalhub.hud.HudRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import com.crystalhub.modules.BlockEspModule;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
@@ -32,7 +30,9 @@ public class CrystalHubClient implements ClientModInitializer {
     private ModuleManager modules;
     private ConfigManager config;
     private HudRenderer hud;
-    private KeyBinding openGuiKey;
+    /** Fixed GUI toggle key (not registered as a vanilla KeyBinding, so no stale options.txt value can override it). */
+    public static final int OPEN_GUI_KEY = GLFW.GLFW_KEY_F9;
+    private boolean f9Was;
     private ClickGuiScreen gui;
 
     public static CrystalHubClient getInstance() { return instance; }
@@ -52,12 +52,11 @@ public class CrystalHubClient implements ClientModInitializer {
         hud = new HudRenderer(events, modules);
         instance = this;
 
-        openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.crystalhub.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.crystalhub"));
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openGuiKey.wasPressed()) {
-                if (client.currentScreen == null) openGui(client);
+            if (client.getWindow() != null) {
+                boolean now = InputUtil.isKeyPressed(client.getWindow().getHandle(), OPEN_GUI_KEY);
+                if (now && !f9Was && client.currentScreen == null && client.world != null) openGui(client);
+                f9Was = now;
             }
             events.post(TickEvent.INSTANCE);
         });
@@ -83,7 +82,7 @@ public class CrystalHubClient implements ClientModInitializer {
     }
 
     private void openGui(MinecraftClient client) {
-        if (gui == null) gui = new ClickGuiScreen(modules, config, openGuiKey);
+        if (gui == null) gui = new ClickGuiScreen(modules, config);
         gui.resetAnimation();
         client.setScreen(gui);
     }

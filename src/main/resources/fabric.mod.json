@@ -7,6 +7,11 @@
   "authors": ["Crystal Hub"],
   "license": "MIT",
   "environment": "client",
+  "custom": {
+    "modmenu": {
+      "badges": ["library"]
+    }
+  },
   "entrypoints": {
     "client": ["com.crystalhub.CrystalHubClient"]
   },
