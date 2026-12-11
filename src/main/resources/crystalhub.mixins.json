@@ -4,7 +4,6 @@
   "package": "com.crystalhub.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "BlockMixin",
     "CameraMixin",
     "EntityMixin",
     "GameRendererMixin",

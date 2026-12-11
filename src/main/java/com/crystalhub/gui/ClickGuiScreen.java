@@ -24,8 +24,8 @@ import java.util.Map;
 
 /**
  * Crystal Hub ClickGUI.
- * LMB module = toggle, RMB module = settings, MMB module = bind key.
- * Typing filters modules (search). A "Keybinds" panel lists every bind.
+ * LMB module = toggle, RMB module = open its settings (incl. the Keybind row).
+ * Typing filters modules (search). Keybinds exist only inside each module's settings.
  */
 public class ClickGuiScreen extends Screen {
     private static final int PANEL_W = 120;
@@ -41,6 +41,8 @@ public class ClickGuiScreen extends Screen {
     private String search = "";
     private ClientModule bindingModule;
     private ClientModule hoveredModule;
+    private String notice;
+    private long noticeUntil;
 
     private long lastNanos = System.nanoTime();
     private float dt;
@@ -58,7 +60,6 @@ public class ClickGuiScreen extends Screen {
         this.openKey = openKey;
 
         for (Category category : Category.values()) panels.add(new CategoryPanel(category));
-        panels.add(new BindPanel());
         for (Panel p : panels) {
             int[] pos = config.getPanelPosition(p.id());
             if (pos != null) {
@@ -153,10 +154,12 @@ public class ClickGuiScreen extends Screen {
         String msg;
         if (bindingModule != null) {
             msg = "Press a key for " + bindingModule.getName() + "  (ESC cancel, BACKSPACE clear)";
+        } else if (notice != null && System.currentTimeMillis() < noticeUntil) {
+            msg = notice;
         } else if (hoveredModule != null) {
             msg = hoveredModule.getName() + ": " + hoveredModule.getDescription();
         } else {
-            msg = "LMB toggle  |  RMB settings  |  MMB bind  |  type to search  |  ESC close";
+            msg = "LMB toggle  |  RMB settings & keybind  |  scroll long panels  |  type to search  |  ESC close";
         }
         int w = textRenderer.getWidth(msg);
         text(ctx, msg, (width - w) / 2, height - 14, Theme.SILVER, a);
@@ -225,11 +228,20 @@ public class ClickGuiScreen extends Screen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (bindingModule != null) {
             if (keyCode == GLFW.GLFW_KEY_BACKSPACE || keyCode == GLFW.GLFW_KEY_DELETE) {
-                bindingModule.setKey(-1);
+                moduleManager.bind(bindingModule, -1);
             } else if (keyCode != GLFW.GLFW_KEY_ESCAPE) {
-                bindingModule.setKey(keyCode);
+                if (openKey != null && openKey.matchesKey(keyCode, scanCode)) {
+                    showNotice("That key opens the GUI - choose another");
+                } else {
+                    ClientModule previous = moduleManager.owner(keyCode);
+                    moduleManager.bind(bindingModule, keyCode);
+                    if (previous != null && previous != bindingModule) {
+                        showNotice("Key moved from " + previous.getName() + " to " + bindingModule.getName());
+                    }
+                }
             }
             bindingModule = null;
+            config.save();
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
@@ -261,6 +273,23 @@ public class ClickGuiScreen extends Screen {
         return false;
     }
 
+    private void showNotice(String msg) {
+        notice = msg;
+        noticeUntil = System.currentTimeMillis() + 2500;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
+        for (int i = panels.size() - 1; i >= 0; i--) {
+            Panel p = panels.get(i);
+            if (p.contains(mx, my) && p.maxScroll() > 0) {
+                p.scroll = MathHelper.clamp(p.scroll - (int) Math.signum(vertical) * 16, 0, p.maxScroll());
+                return true;
+            }
+        }
+        return super.mouseScrolled(mx, my, horizontal, vertical);
+    }
+
     private boolean matches(ClientModule module) {
         if (search.isEmpty()) return true;
         String q = search.toLowerCase(Locale.ROOT);
@@ -272,6 +301,7 @@ public class ClickGuiScreen extends Screen {
 
     private abstract class Panel {
         int x, y;
+        int scroll;
         boolean placed;
 
         abstract String id();
@@ -281,7 +311,15 @@ public class ClickGuiScreen extends Screen {
         abstract void renderContent(DrawContext ctx, int mx, int my, float a);
         abstract void clickContent(double mx, double my, int button);
 
-        int height() { return HEADER_H + contentHeight(); }
+        /** Content area is capped to the screen so long module lists (Block ESP) scroll instead of overflowing. */
+        int visibleContentHeight() {
+            int cap = Math.max(60, height - y - HEADER_H - 22);
+            return Math.min(contentHeight(), cap);
+        }
+
+        int maxScroll() { return Math.max(0, contentHeight() - visibleContentHeight()); }
+
+        int height() { return HEADER_H + visibleContentHeight(); }
 
         boolean contains(double mx, double my) {
             return mx >= x && mx < x + PANEL_W && my >= y && my < y + height();
@@ -292,7 +330,19 @@ public class ClickGuiScreen extends Screen {
             ctx.fill(x, y, x + PANEL_W, y + HEADER_H, Theme.alpha(Theme.PANEL_HEADER, pa));
             ctx.fill(x, y + HEADER_H - 1, x + PANEL_W, y + HEADER_H, Theme.alpha(Theme.SILVER, pa));
             text(ctx, title().toUpperCase(Locale.ROOT), x + 7, y + 6, Theme.WHITE, pa);
-            if (hasContent()) renderContent(ctx, mx, my, a);
+            if (hasContent()) {
+                scroll = MathHelper.clamp(scroll, 0, maxScroll());
+                int top = y + HEADER_H;
+                ctx.enableScissor(x, top, x + PANEL_W, top + visibleContentHeight());
+                boolean inside = mx >= x && mx < x + PANEL_W && my >= top && my < top + visibleContentHeight();
+                renderContent(ctx, inside ? mx : -10000, inside ? my : -10000, a);
+                ctx.disableScissor();
+                if (maxScroll() > 0) {
+                    int th = Math.max(8, visibleContentHeight() * visibleContentHeight() / contentHeight());
+                    int ty = top + (visibleContentHeight() - th) * scroll / maxScroll();
+                    ctx.fill(x + PANEL_W - 2, ty, x + PANEL_W, ty + th, Theme.alpha(Theme.SILVER, a * 0.7f));
+                }
+            }
         }
 
         boolean mouseClicked(double mx, double my, int button) {
@@ -339,7 +389,7 @@ public class ClickGuiScreen extends Screen {
 
         @Override
         void renderContent(DrawContext ctx, int mx, int my, float a) {
-            int cy = y + HEADER_H;
+            int cy = y + HEADER_H - scroll;
             for (ModuleButton b : visible()) {
                 b.render(ctx, x, cy, PANEL_W, mx, my, a);
                 cy += b.height();
@@ -351,49 +401,6 @@ public class ClickGuiScreen extends Screen {
             for (ModuleButton b : visible()) {
                 if (b.mouseClicked(mx, my, button)) return;
             }
-        }
-    }
-
-    private final class BindPanel extends Panel {
-        @Override String id() { return "KEYBINDS"; }
-        @Override String title() { return "Keybinds"; }
-
-        private List<ClientModule> visible() {
-            List<ClientModule> list = new ArrayList<>();
-            for (ClientModule m : moduleManager.getAll()) if (matches(m)) list.add(m);
-            return list;
-        }
-
-        @Override boolean hasContent() { return !visible().isEmpty(); }
-        @Override int contentHeight() { return visible().size() * ROW_H + 2; }
-
-        @Override
-        void renderContent(DrawContext ctx, int mx, int my, float a) {
-            int top = y + HEADER_H;
-            ctx.fill(x, top, x + PANEL_W, top + contentHeight(), Theme.alpha(Theme.SETTING_BG, a));
-            int ry = top + 1;
-            for (ClientModule m : visible()) {
-                boolean hov = mx >= x && mx < x + PANEL_W && my >= ry && my < ry + ROW_H;
-                if (hov) {
-                    ctx.fill(x, ry, x + PANEL_W, ry + ROW_H, Theme.alpha(0x30FFFFFF, a));
-                    hoveredModule = m;
-                }
-                text(ctx, m.getName(), x + 6, ry + 3, Theme.TEXT, a);
-                boolean listening = bindingModule == m;
-                String key = listening ? "..." : "[" + KeybindManager.keyName(m.getKey()) + "]";
-                textRight(ctx, key, x + PANEL_W - 5, ry + 3, listening ? Theme.WHITE : Theme.SILVER, a);
-                ry += ROW_H;
-            }
-        }
-
-        @Override
-        void clickContent(double mx, double my, int button) {
-            int index = (int) ((my - (y + HEADER_H + 1)) / ROW_H);
-            List<ClientModule> list = visible();
-            if (index < 0 || index >= list.size()) return;
-            ClientModule m = list.get(index);
-            if (button == 0) bindingModule = m;
-            else if (button == 1) m.setKey(-1);
         }
     }
 
@@ -498,14 +505,13 @@ public class ClickGuiScreen extends Screen {
             if (my >= ry && my < ry + MOD_H) {
                 if (button == 0) module.toggle();
                 else if (button == 1) expanded = !expanded;
-                else if (button == 2) bindingModule = module;
                 return true;
             }
             if (expand > 0.6f && my >= ry + MOD_H && my < ry + height()) {
                 int index = (int) ((my - (ry + MOD_H + 1)) / ROW_H);
                 if (index == 0) {
                     if (button == 0) bindingModule = module;
-                    else if (button == 1) module.setKey(-1);
+                    else if (button == 1) { moduleManager.bind(module, -1); config.save(); }
                     return true;
                 }
                 int si = index - 1;

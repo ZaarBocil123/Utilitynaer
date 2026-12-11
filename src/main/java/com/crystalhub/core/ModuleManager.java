@@ -2,12 +2,12 @@ package com.crystalhub.core;
 
 import com.crystalhub.event.EventManager;
 import com.crystalhub.event.TickEvent;
+import com.crystalhub.modules.BlockEspModule;
 import com.crystalhub.modules.FastCrystalModule;
 import com.crystalhub.modules.FastExpModule;
 import com.crystalhub.modules.FastObsidianModule;
 import com.crystalhub.modules.FreecamModule;
 import com.crystalhub.modules.HudModule;
-import com.crystalhub.modules.XRayModule;
 import com.crystalhub.modules.ZoomModule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,7 +28,7 @@ public class ModuleManager {
         register(new FastCrystalModule());
         register(new FastObsidianModule());
         register(new ZoomModule());
-        register(new XRayModule());
+        register(new BlockEspModule());
         register(new FreecamModule());
         register(new FastExpModule());
         register(new HudModule());
@@ -49,6 +49,36 @@ public class ModuleManager {
                 module.setEnabled(false);
             }
         }
+    }
+
+    /**
+     * Single entry point for changing a module key. A key can belong to only one module, so any other
+     * module holding the same key is unbound first (no duplicated keybinds). {@code -1} = unbound.
+     */
+    public void bind(ClientModule module, int key) {
+        if (key >= 0) {
+            for (ClientModule other : modules.values()) {
+                if (other != module && other.getKey() == key) other.setKey(-1);
+            }
+        }
+        module.setKey(key);
+    }
+
+    /** Removes duplicate keys after loading a config (first module in registration order keeps the key). */
+    public void dedupeKeys() {
+        Map<Integer, ClientModule> owners = new LinkedHashMap<>();
+        for (ClientModule m : modules.values()) {
+            int k = m.getKey();
+            if (k < 0) continue;
+            if (owners.containsKey(k)) m.setKey(-1); else owners.put(k, m);
+        }
+    }
+
+    /** The module that currently owns this key, or null. */
+    public ClientModule owner(int key) {
+        if (key < 0) return null;
+        for (ClientModule m : modules.values()) if (m.getKey() == key) return m;
+        return null;
     }
 
     @SuppressWarnings("unchecked")

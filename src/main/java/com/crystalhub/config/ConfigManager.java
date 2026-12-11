@@ -62,8 +62,11 @@ public class ConfigManager {
                 }
             }
 
+            modules.dedupeKeys();
+
             if (root.has("gui") && root.get("gui").isJsonObject()) {
                 for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("gui").entrySet()) {
+                    if (e.getKey().equals("KEYBINDS")) continue; // legacy panel, removed
                     if (e.getValue().isJsonArray() && e.getValue().getAsJsonArray().size() == 2) {
                         JsonArray arr = e.getValue().getAsJsonArray();
                         panelPositions.put(e.getKey(), new int[]{arr.get(0).getAsInt(), arr.get(1).getAsInt()});
