@@ -14,16 +14,9 @@ Client-side utility mod: Freecam, Zoom, Auto Crystal, Fast Crystal, Fast EXP, Fa
 - Zoom default key: C. Config: `config/crystalhub.json`.
 
 ## Auto Crystal (Combat)
-- Implementation ported from Argon (MinerovyLP/argon, tag `build-20250925-e52e5bc`, `AutoCrystal.java` / `CrystalUtils.java`).
-  Crosshair driven: with an End Crystal in the main hand and the activate key held, it places a crystal on the
-  Obsidian/Bedrock you look at and breaks the crystal/Slime you look at.
-- Settings: Activate Key (Right Mouse / Left Mouse / Middle Mouse / Always), Place Delay, Break Delay, Place Chance,
-  Break Chance, Stop on Kill, Fake Punch, Damage Tick, Anti-Weakness, Particle Chance, Hold To Use, Notifications.
-  Default key: none (bind it in the module settings).
-- Not ported: the reference's *Click Simulation* (needs a Mouse accessor and a CPS HUD that CrystalHub does not have).
-- RMB the module in the ClickGUI -> `Advanced GUI` opens the Ocean-themed (deep blue / cyan / turquoise) settings screen. Enabled state and all values
-  are saved in `config/crystalhub.json` (old keys from the previous implementation are ignored).
-- Use it only where server rules allow.
+- Ported from Remnant (`AutoCrystal.java`). Crosshair driven: with an End Crystal in hand it places on the Obsidian/Bedrock you look at and breaks the End Crystal you look at.
+- Settings: Place, Break, On Right Click, Pause On Kill, Damage Tick, Place Delay, Break Delay (ticks), Max Self Damage (estimate, ignores armor), Prevent Minecraft Place, Hold To Use.
+- No Fail Chance, random delays or simulated input. Use it only where server rules allow.
 
 ## Notes
 - Block ESP draws highlights through walls (radius up to 64); pick blocks/colour in its settings (right-click the module).

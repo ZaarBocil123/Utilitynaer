@@ -26,9 +26,9 @@ public class ModuleManager {
     private final KeybindManager keybinds = new KeybindManager(this);
 
     public ModuleManager(EventManager events) {
+        register(new AutoCrystalModule());
         register(new FastCrystalModule());
         register(new FastObsidianModule());
-        register(new AutoCrystalModule());
         register(new ZoomModule());
         register(new BlockEspModule());
         register(new FreecamModule());

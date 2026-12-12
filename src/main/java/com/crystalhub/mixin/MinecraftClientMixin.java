@@ -8,10 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Mirrors the reference's {@code doItemUse} hook: while Auto Crystal is crystalling, the vanilla
- * right-click on Obsidian/Bedrock is cancelled so the module's own placement is not doubled.
- */
+/** While Auto Crystal is active, the vanilla right-click on Obsidian/Bedrock is cancelled so placement is not doubled. */
 @Mixin(MinecraftClient.class)
 public class MinecraftClientMixin {
     @Inject(method = "doItemUse", at = @At("HEAD"), cancellable = true)
