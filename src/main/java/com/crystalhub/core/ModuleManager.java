@@ -2,6 +2,7 @@ package com.crystalhub.core;
 
 import com.crystalhub.event.EventManager;
 import com.crystalhub.event.TickEvent;
+import com.crystalhub.modules.AutoCrystalModule;
 import com.crystalhub.modules.BlockEspModule;
 import com.crystalhub.modules.FastCrystalModule;
 import com.crystalhub.modules.FastExpModule;
@@ -27,6 +28,7 @@ public class ModuleManager {
     public ModuleManager(EventManager events) {
         register(new FastCrystalModule());
         register(new FastObsidianModule());
+        register(new AutoCrystalModule());
         register(new ZoomModule());
         register(new BlockEspModule());
         register(new FreecamModule());

@@ -42,8 +42,11 @@ public abstract class ClientModule {
     /** Return false when the module cannot be turned on right now (e.g. no world loaded). */
     protected boolean canEnable() { return true; }
 
-    /** Only the HUD module keeps its on/off state in the config file. */
+    /** Only modules that return true here keep their on/off state in the config file. */
     public boolean persistsEnabled() { return false; }
+
+    /** Opt-in: modules returning true get an "Advanced GUI" row in the ClickGUI that opens the styled settings screen. */
+    public boolean hasAdvancedScreen() { return false; }
 
     // ----- state -----
     public final void setEnabled(boolean value) {

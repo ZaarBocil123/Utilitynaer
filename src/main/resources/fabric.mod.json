@@ -3,7 +3,7 @@
   "id": "crystalhub",
   "version": "${version}",
   "name": "Crystal Hub",
-  "description": "Modular utility client with ClickGUI and HUD: Freecam, Zoom, Block ESP, Fast Crystal, Fast EXP, Fast Obsidian.",
+  "description": "Modular utility client with ClickGUI and HUD: Freecam, Zoom, Block ESP, Auto Crystal, Fast Crystal, Fast EXP, Fast Obsidian.",
   "authors": ["Crystal Hub"],
   "license": "MIT",
   "environment": "client",

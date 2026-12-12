@@ -270,6 +270,10 @@ public class ClickGuiScreen extends Screen {
         return false;
     }
 
+    private void openAdvanced(ClientModule module) {
+        if (client != null) client.setScreen(new ModuleSettingsScreen(module, moduleManager, config, this));
+    }
+
     private void showNotice(String msg) {
         notice = msg;
         noticeUntil = System.currentTimeMillis() + 2500;
@@ -412,7 +416,7 @@ public class ClickGuiScreen extends Screen {
 
         ModuleButton(ClientModule module) { this.module = module; }
 
-        int settingsHeight() { return 2 + (module.getSettings().size() + 1) * ROW_H; }
+        int settingsHeight() { return 2 + (module.getSettings().size() + 1 + (module.hasAdvancedScreen() ? 1 : 0)) * ROW_H; }
 
         int height() { return MOD_H + Math.round(settingsHeight() * expand); }
 
@@ -454,6 +458,7 @@ public class ClickGuiScreen extends Screen {
                     renderSettingRow(ctx, s, x, rowY, w, mx, my, a);
                     rowY += ROW_H;
                 }
+                if (module.hasAdvancedScreen()) renderAdvancedRow(ctx, x, rowY, w, mx, my, a);
                 ctx.disableScissor();
             }
         }
@@ -464,6 +469,12 @@ public class ClickGuiScreen extends Screen {
             boolean listening = bindingModule == module;
             String label = listening ? "Press key..." : "[" + KeybindManager.keyName(module.getKey()) + "]";
             textRight(ctx, label, x + w - 5, y + 3, listening ? Theme.WHITE : Theme.SILVER, a);
+        }
+
+        private void renderAdvancedRow(DrawContext ctx, int x, int y, int w, int mx, int my, float a) {
+            if (hit(mx, my, x, y, w)) ctx.fill(x, y, x + w, y + ROW_H, Theme.alpha(0x20FFFFFF, a));
+            text(ctx, "Advanced GUI", x + 6, y + 3, AccentTheme.PURPLE, a);
+            textRight(ctx, ">", x + w - 5, y + 3, AccentTheme.CYAN, a);
         }
 
         private void renderSettingRow(DrawContext ctx, Setting<?> s, int x, int y, int w, int mx, int my, float a) {
@@ -513,6 +524,10 @@ public class ClickGuiScreen extends Screen {
                 }
                 int si = index - 1;
                 List<Setting<?>> list = module.getSettings();
+                if (si == list.size() && module.hasAdvancedScreen()) {
+                    if (button == 0) openAdvanced(module);
+                    return true;
+                }
                 if (si >= 0 && si < list.size()) {
                     Setting<?> s = list.get(si);
                     if (s instanceof BooleanSetting b && button == 0) {
