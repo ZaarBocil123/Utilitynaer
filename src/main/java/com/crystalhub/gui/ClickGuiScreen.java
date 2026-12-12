@@ -121,7 +121,7 @@ public class ClickGuiScreen extends Screen {
         float a = openAnim;
         hoveredModule = null;
 
-        ctx.fill(0, 0, width, height, Theme.alpha(0xFF000000, 0.55f * a));
+        ctx.fillGradient(0, 0, width, height, Theme.alpha(Theme.BACKDROP_TOP, a), Theme.alpha(Theme.BACKDROP_BOTTOM, a));
 
         renderSearchBar(ctx, a);
         for (Panel p : panels) p.render(ctx, mouseX, mouseY, a);
@@ -136,12 +136,13 @@ public class ClickGuiScreen extends Screen {
     private void renderSearchBar(DrawContext ctx, float a) {
         int w = 190, h = 18;
         int sx = (width - w) / 2, sy = 8;
-        ctx.fill(sx, sy, sx + w, sy + h, Theme.alpha(0xE0121212, a));
-        ctx.fill(sx, sy + h - 1, sx + w, sy + h, Theme.alpha(Theme.SILVER, a * 0.9f));
+        AccentTheme.glow(ctx, sx, sy, w, h, 0, Theme.CYAN, a * (0.7f + 0.3f * Animation.pulse(2.5f)), 3);
+        ctx.fillGradient(sx, sy, sx + w, sy + h, Theme.alpha(0xE00B3558, a), Theme.alpha(0xE0061E34, a));
+        AccentTheme.gradientBar(ctx, sx, sy + h - 1, w, 1, a * 0.95f);
         boolean blink = (System.currentTimeMillis() / 500) % 2 == 0;
         if (search.isEmpty()) {
             text(ctx, "Search modules...", sx + 6, sy + 5, Theme.TEXT_DIM, a);
-            if (blink) text(ctx, "|", sx + 4, sy + 5, Theme.WHITE, a);
+            if (blink) text(ctx, "|", sx + 4, sy + 5, Theme.AQUA, a);
         } else {
             text(ctx, search + (blink ? "_" : ""), sx + 6, sy + 5, Theme.WHITE, a);
         }
@@ -159,7 +160,7 @@ public class ClickGuiScreen extends Screen {
             msg = "LMB toggle  |  RMB settings & keybind  |  scroll long panels  |  type to search  |  F9 / ESC close";
         }
         int w = textRenderer.getWidth(msg);
-        text(ctx, msg, (width - w) / 2, height - 14, Theme.SILVER, a);
+        text(ctx, msg, (width - w) / 2, height - 14, Theme.SOFT, a);
     }
 
     private void text(DrawContext ctx, String s, int x, int y, int color, float a) {
@@ -328,8 +329,9 @@ public class ClickGuiScreen extends Screen {
 
         void render(DrawContext ctx, int mx, int my, float a) {
             float pa = hasContent() ? a : a * 0.4f;
-            ctx.fill(x, y, x + PANEL_W, y + HEADER_H, Theme.alpha(Theme.PANEL_HEADER, pa));
-            ctx.fill(x, y + HEADER_H - 1, x + PANEL_W, y + HEADER_H, Theme.alpha(Theme.SILVER, pa));
+            ctx.fillGradient(x, y, x + PANEL_W, y + HEADER_H,
+                    Theme.alpha(Theme.PANEL_HEADER_TOP, pa), Theme.alpha(Theme.PANEL_HEADER_BOTTOM, pa));
+            AccentTheme.gradientBar(ctx, x, y + HEADER_H - 1, PANEL_W, 1, pa * 0.95f);
             text(ctx, title().toUpperCase(Locale.ROOT), x + 7, y + 6, Theme.WHITE, pa);
             if (hasContent()) {
                 scroll = MathHelper.clamp(scroll, 0, maxScroll());
@@ -341,7 +343,7 @@ public class ClickGuiScreen extends Screen {
                 if (maxScroll() > 0) {
                     int th = Math.max(8, visibleContentHeight() * visibleContentHeight() / contentHeight());
                     int ty = top + (visibleContentHeight() - th) * scroll / maxScroll();
-                    ctx.fill(x + PANEL_W - 2, ty, x + PANEL_W, ty + th, Theme.alpha(Theme.SILVER, a * 0.7f));
+                    ctx.fill(x + PANEL_W - 2, ty, x + PANEL_W, ty + th, Theme.alpha(Theme.CYAN, a * 0.75f));
                 }
             }
         }
@@ -430,19 +432,29 @@ public class ClickGuiScreen extends Screen {
             on = Animation.approach(on, module.isEnabled() ? 1f : 0f, dt, 12f);
             expand = Animation.approach(expand, expanded ? 1f : 0f, dt, 14f);
 
-            int bg = Theme.lerp(Theme.MODULE_BG, Theme.MODULE_HOVER, hover);
-            bg = Theme.lerp(bg, Theme.MODULE_ON, on * 0.8f);
+            float onE = Animation.smooth(on);
+            float hovE = Animation.smooth(hover);
+            int bg = Theme.lerp(Theme.MODULE_BG, Theme.MODULE_HOVER, hovE);
+            bg = Theme.lerp(bg, Theme.MODULE_ON, onE * 0.85f);
             ctx.fill(x, y, x + w, y + MOD_H, Theme.alpha(bg, a));
-            ctx.fill(x, y, x + 2, y + MOD_H, Theme.alpha(Theme.WHITE, a * on));
+            if (onE > 0.01f) {
+                // soft cyan wash fading to the right + glowing accent edge
+                AccentTheme.hFade(ctx, x, y, w, MOD_H, Theme.CYAN, a * onE * 0.20f);
+                ctx.fill(x + 2, y, x + 4, y + MOD_H, Theme.alpha(Theme.CYAN, a * onE * 0.25f));
+                ctx.fill(x, y, x + 2, y + MOD_H, Theme.alpha(Theme.CYAN, a * onE));
+            }
 
-            int tc = Theme.lerp(Theme.TEXT_DIM, Theme.WHITE, Math.max(on, hover * 0.6f));
+            int tc = Theme.lerp(Theme.TEXT_DIM, Theme.WHITE, Math.max(onE, hovE * 0.6f));
             text(ctx, module.getName(), x + 7, y + 4, tc, a);
 
-            // ON/OFF switch
+            // ON/OFF switch (cyan glow while enabled)
             int sx = x + w - 22, sy = y + 4;
-            ctx.fill(sx, sy, sx + 16, sy + 8, Theme.alpha(Theme.lerp(0xFF3A3A3A, 0xFFE0E0E0, on), a));
-            int kx = sx + 1 + Math.round(8 * on);
-            ctx.fill(kx, sy + 1, kx + 6, sy + 7, Theme.alpha(Theme.lerp(0xFFB0B0B0, 0xFF1A1A1A, on), a));
+            if (onE > 0.01f) {
+                AccentTheme.glow(ctx, sx, sy, 16, 8, 0, Theme.CYAN, a * onE * (0.8f + 0.2f * Animation.pulse(3f)), 2);
+            }
+            ctx.fill(sx, sy, sx + 16, sy + 8, Theme.alpha(Theme.lerp(Theme.SWITCH_OFF, Theme.CYAN, onE), a));
+            int kx = sx + 1 + Math.round(8 * onE);
+            ctx.fill(kx, sy + 1, kx + 6, sy + 7, Theme.alpha(Theme.lerp(Theme.KNOB_OFF, Theme.KNOB_ON, onE), a));
             textRight(ctx, expanded ? "-" : "+", sx - 4, y + 4, Theme.TEXT_DIM, a);
 
             int full = settingsHeight();
@@ -464,37 +476,42 @@ public class ClickGuiScreen extends Screen {
         }
 
         private void renderBindRow(DrawContext ctx, int x, int y, int w, int mx, int my, float a) {
-            if (hit(mx, my, x, y, w)) ctx.fill(x, y, x + w, y + ROW_H, Theme.alpha(0x30FFFFFF, a));
+            if (hit(mx, my, x, y, w)) ctx.fill(x, y, x + w, y + ROW_H, Theme.alpha(0x3022D3EE, a));
             text(ctx, "Keybind", x + 6, y + 3, Theme.TEXT, a);
             boolean listening = bindingModule == module;
             String label = listening ? "Press key..." : "[" + KeybindManager.keyName(module.getKey()) + "]";
-            textRight(ctx, label, x + w - 5, y + 3, listening ? Theme.WHITE : Theme.SILVER, a);
+            textRight(ctx, label, x + w - 5, y + 3, listening ? Theme.TURQUOISE : Theme.SOFT, a);
         }
 
         private void renderAdvancedRow(DrawContext ctx, int x, int y, int w, int mx, int my, float a) {
-            if (hit(mx, my, x, y, w)) ctx.fill(x, y, x + w, y + ROW_H, Theme.alpha(0x20FFFFFF, a));
-            text(ctx, "Advanced GUI", x + 6, y + 3, AccentTheme.PURPLE, a);
-            textRight(ctx, ">", x + w - 5, y + 3, AccentTheme.CYAN, a);
+            if (hit(mx, my, x, y, w)) ctx.fill(x, y, x + w, y + ROW_H, Theme.alpha(0x2022D3EE, a));
+            text(ctx, "Advanced GUI", x + 6, y + 3, Theme.TURQUOISE, a);
+            textRight(ctx, ">", x + w - 5, y + 3, Theme.CYAN, a);
         }
 
         private void renderSettingRow(DrawContext ctx, Setting<?> s, int x, int y, int w, int mx, int my, float a) {
-            if (hit(mx, my, x, y, w)) ctx.fill(x, y, x + w, y + ROW_H, Theme.alpha(0x20FFFFFF, a));
+            if (hit(mx, my, x, y, w)) ctx.fill(x, y, x + w, y + ROW_H, Theme.alpha(0x2022D3EE, a));
             if (s instanceof BooleanSetting b) {
                 text(ctx, b.getName(), x + 6, y + 3, Theme.TEXT, a);
-                textRight(ctx, b.get() ? "ON" : "OFF", x + w - 5, y + 3, b.get() ? Theme.WHITE : Theme.TEXT_DIM, a);
+                textRight(ctx, b.get() ? "ON" : "OFF", x + w - 5, y + 3, b.get() ? Theme.CYAN : Theme.TEXT_DIM, a);
             } else if (s instanceof NumberSetting n) {
                 double range = n.getMax() - n.getMin();
                 float target = range <= 0 ? 0f : (float) ((n.get() - n.getMin()) / range);
                 float shown = Animation.approach(sliderAnim.getOrDefault(n, target), target, dt, 20f);
                 sliderAnim.put(n, shown);
                 int bx = x + 3, bw = w - 6;
-                ctx.fill(bx, y + 1, bx + bw, y + ROW_H - 1, Theme.alpha(0xFF1E1E1E, a));
-                ctx.fill(bx, y + 1, bx + Math.round(bw * shown), y + ROW_H - 1, Theme.alpha(0xB0A8A8A8, a));
+                ctx.fill(bx, y + 1, bx + bw, y + ROW_H - 1, Theme.alpha(0xFF071A2C, a));
+                AccentTheme.gradientBar(ctx, bx, y + 1, Math.round(bw * shown), ROW_H - 2, a * 0.85f,
+                        Theme.OCEAN_MID, Theme.OCEAN_LIGHT);
+                if (shown > 0.01f) {
+                    ctx.fill(bx + Math.round(bw * shown) - 1, y + 1, bx + Math.round(bw * shown), y + ROW_H - 1,
+                            Theme.alpha(Theme.AQUA, a * 0.9f));
+                }
                 text(ctx, n.getName(), x + 6, y + 3, Theme.WHITE, a);
                 textRight(ctx, formatNumber(n), x + w - 5, y + 3, Theme.WHITE, a);
             } else if (s instanceof ModeSetting m) {
                 text(ctx, m.getName(), x + 6, y + 3, Theme.TEXT, a);
-                textRight(ctx, m.get(), x + w - 5, y + 3, Theme.SILVER, a);
+                textRight(ctx, m.get(), x + w - 5, y + 3, Theme.AQUA, a);
             }
         }
 

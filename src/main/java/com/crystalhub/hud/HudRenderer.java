@@ -4,6 +4,7 @@ import com.crystalhub.core.ClientModule;
 import com.crystalhub.core.ModuleManager;
 import com.crystalhub.event.EventManager;
 import com.crystalhub.event.HudRenderEvent;
+import com.crystalhub.gui.AccentTheme;
 import com.crystalhub.gui.Animation;
 import com.crystalhub.gui.Theme;
 import com.crystalhub.modules.HudModule;
@@ -63,10 +64,10 @@ public class HudRenderer {
 
         if (hud.watermark.get()) {
             int w = tr.getWidth("Crystal Hub") + 12;
-            ctx.fill(4, y, 4 + w, y + 15, 0x90000000);
-            ctx.fill(4, y, 4 + w, y + 1, Theme.SILVER);
+            ctx.fillGradient(4, y, 4 + w, y + 15, 0x900B3558, 0x90061A2E);
+            AccentTheme.gradientBar(ctx, 4, y, w, 1, 1f);
             ctx.drawTextWithShadow(tr, "Crystal", 10, y + 4, Theme.WHITE);
-            ctx.drawTextWithShadow(tr, "Hub", 10 + tr.getWidth("Crystal "), y + 4, Theme.SILVER);
+            ctx.drawTextWithShadow(tr, "Hub", 10 + tr.getWidth("Crystal "), y + 4, Theme.CYAN);
             y += 18;
         }
 
@@ -82,11 +83,11 @@ public class HudRenderer {
             int maxW = 0;
             for (String[] l : lines) maxW = Math.max(maxW, tr.getWidth(l[0] + " " + l[1]));
             int boxH = lines.size() * 11 + 4;
-            ctx.fill(4, y, 4 + maxW + 12, y + boxH, 0x80000000);
-            ctx.fill(4, y, 5, y + boxH, Theme.SILVER);
+            ctx.fillGradient(4, y, 4 + maxW + 12, y + boxH, 0x800A2540, 0x80061A2E);
+            ctx.fillGradient(4, y, 5, y + boxH, Theme.CYAN, Theme.TURQUOISE);
             int ty = y + 3;
             for (String[] l : lines) {
-                ctx.drawTextWithShadow(tr, l[0], 9, ty, Theme.SILVER);
+                ctx.drawTextWithShadow(tr, l[0], 9, ty, Theme.AQUA);
                 ctx.drawTextWithShadow(tr, l[1], 9 + tr.getWidth(l[0] + " "), ty, Theme.WHITE);
                 ty += 11;
             }
@@ -112,9 +113,9 @@ public class HudRenderer {
             float p = listAnim.get(m);
             int w = tr.getWidth(m.getName()) + 10;
             int x = screenW - 4 - Math.round(w * p);
-            ctx.fill(x, y, x + w, y + 12, Theme.alpha(0x90000000, p));
-            ctx.fill(x + w - 2, y, x + w, y + 12, Theme.alpha(Theme.WHITE, p));
-            int color = Theme.alpha(Theme.SILVER, p);
+            ctx.fill(x, y, x + w, y + 12, Theme.alpha(0x90061A2E, p));
+            ctx.fillGradient(x + w - 2, y, x + w, y + 12, Theme.alpha(Theme.CYAN, p), Theme.alpha(Theme.TURQUOISE, p));
+            int color = Theme.alpha(Theme.AQUA, p);
             if ((color >>> 24) >= 8) ctx.drawTextWithShadow(tr, m.getName(), x + 4, y + 2, color);
             y += 13;
         }

@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dark / purple-cyan settings screen for a single module: rounded panel, animated toggle switches,
+ * Ocean-themed (deep blue / cyan / aqua / turquoise) settings screen for a single module: rounded panel, animated toggle switches,
  * sliders and dropdown menus. Rows are generated from the module's own settings, so it stays in sync
  * with the module and with the saved config automatically.
  */
@@ -130,12 +130,14 @@ public class ModuleSettingsScreen extends Screen {
 
         layout();
 
-        ctx.fill(0, 0, width, height, Theme.alpha(AccentTheme.BACKDROP, 0.62f * a));
+        ctx.fillGradient(0, 0, width, height, Theme.alpha(Theme.BACKDROP_TOP, a), Theme.alpha(Theme.BACKDROP_BOTTOM, a));
 
-        // panel
+        // panel: soft cyan glow, ocean border, deep-blue vertical gradient
         AccentTheme.roundedRect(ctx, px + 2, py + 3, PANEL_W, ph, 9, Theme.alpha(0xFF000000, 0.35f * a));
-        AccentTheme.roundedRect(ctx, px, py, PANEL_W, ph, 8,
-                Theme.alpha(AccentTheme.PANEL, a), Theme.alpha(AccentTheme.PANEL_BORDER, a));
+        AccentTheme.glow(ctx, px, py, PANEL_W, ph, 8, Theme.CYAN, a * (0.75f + 0.25f * Animation.pulse(2f)), 4);
+        AccentTheme.roundedRect(ctx, px, py, PANEL_W, ph, 8, Theme.alpha(AccentTheme.PANEL_BORDER, a));
+        AccentTheme.roundedRectV(ctx, px + 1, py + 1, PANEL_W - 2, ph - 2, 7,
+                Theme.alpha(AccentTheme.PANEL_TOP, a), Theme.alpha(AccentTheme.PANEL_BOTTOM, a));
 
         renderHeader(ctx, mx, my, a);
 
@@ -182,15 +184,16 @@ public class ModuleSettingsScreen extends Screen {
     }
 
     private void drawSwitch(DrawContext ctx, int x, int y, int w, int h, float t, float a) {
-        int track = Theme.lerp(AccentTheme.OFF, AccentTheme.PURPLE, t);
-        AccentTheme.roundedRect(ctx, x, y, w, h, h / 2, Theme.alpha(track, a));
-        if (t > 0.01f) {
-            AccentTheme.roundedRect(ctx, x, y, w, h, h / 2, Theme.alpha(AccentTheme.CYAN, a * t * 0.35f));
+        float e = Animation.smooth(t);
+        if (e > 0.01f) {
+            AccentTheme.glow(ctx, x, y, w, h, h / 2, Theme.CYAN, a * e * (0.8f + 0.2f * Animation.pulse(3f)), 3);
         }
+        int track = Theme.lerp(AccentTheme.OFF, Theme.lerp(Theme.OCEAN_LIGHT, Theme.CYAN, 0.5f), e);
+        AccentTheme.roundedRect(ctx, x, y, w, h, h / 2, Theme.alpha(track, a));
         int knob = h - 4;
-        int kx = x + 2 + Math.round((w - knob - 4) * t);
+        int kx = x + 2 + Math.round((w - knob - 4) * e);
         AccentTheme.roundedRect(ctx, kx, y + 2, knob, knob, knob / 2,
-                Theme.alpha(Theme.lerp(0xFFB4B4C8, 0xFFFFFFFF, t), a));
+                Theme.alpha(Theme.lerp(Theme.KNOB_OFF, 0xFFFFFFFF, e), a));
     }
 
     private void renderFooter(DrawContext ctx, int mx, int my, float a) {
@@ -199,13 +202,15 @@ public class ModuleSettingsScreen extends Screen {
 
         boolean backHov = hit(mx, my, px + 10, by, 46, bh);
         AccentTheme.roundedRect(ctx, px + 10, by, 46, bh, 5,
-                Theme.alpha(backHov ? AccentTheme.ROW_HOVER : AccentTheme.ROW, a));
+                Theme.alpha(backHov ? AccentTheme.ROW_HOVER : AccentTheme.ROW, a),
+                Theme.alpha(backHov ? Theme.CYAN : AccentTheme.PANEL_BORDER, a));
         text(ctx, "< Back", px + 10 + (46 - textRenderer.getWidth("< Back")) / 2, by + 4, AccentTheme.TEXT, a);
 
         boolean resetHov = hit(mx, my, px + PANEL_W - 56, by, 46, bh);
         AccentTheme.roundedRect(ctx, px + PANEL_W - 56, by, 46, bh, 5,
-                Theme.alpha(resetHov ? AccentTheme.ROW_HOVER : AccentTheme.ROW, a));
-        text(ctx, "Reset", px + PANEL_W - 56 + (46 - textRenderer.getWidth("Reset")) / 2, by + 4, AccentTheme.CYAN, a);
+                Theme.alpha(resetHov ? AccentTheme.ROW_HOVER : AccentTheme.ROW, a),
+                Theme.alpha(resetHov ? Theme.CYAN : AccentTheme.PANEL_BORDER, a));
+        text(ctx, "Reset", px + PANEL_W - 56 + (46 - textRenderer.getWidth("Reset")) / 2, by + 4, AccentTheme.TURQUOISE, a);
 
         String msg;
         if (listeningKey) msg = "Press a key (ESC cancel, BACKSPACE clear)";
@@ -229,7 +234,8 @@ public class ModuleSettingsScreen extends Screen {
         int visible = Math.max(1, Math.round(oh * dropAnim));
         ctx.enableScissor(ox - 2, oy - 2, ox + ow + 3, oy + visible + 1);
         AccentTheme.roundedRect(ctx, ox + 1, oy + 2, ow, oh, 6, Theme.alpha(0xFF000000, 0.4f * a));
-        AccentTheme.roundedRect(ctx, ox, oy, ow, oh, 6, Theme.alpha(0xFF14141F, a), Theme.alpha(AccentTheme.PURPLE, a * 0.8f));
+        AccentTheme.glow(ctx, ox, oy, ow, oh, 6, Theme.CYAN, a * 0.8f, 2);
+        AccentTheme.roundedRect(ctx, ox, oy, ow, oh, 6, Theme.alpha(0xFF0A2540, a), Theme.alpha(Theme.CYAN, a * 0.8f));
         for (int i = 0; i < modes.size(); i++) {
             String m = modes.get(i);
             int iy = oy + 3 + i * ITEM_H;
@@ -268,8 +274,12 @@ public class ModuleSettingsScreen extends Screen {
         abstract void click(double mx, double my, int button, int x, int w);
 
         void background(DrawContext ctx, int x, int y, int w, float a) {
-            int bg = Theme.lerp(AccentTheme.ROW, AccentTheme.ROW_HOVER, hover);
+            float h = Animation.smooth(hover);
+            int bg = Theme.lerp(AccentTheme.ROW, AccentTheme.ROW_HOVER, h);
             AccentTheme.roundedRect(ctx, x, y, w, height(), 5, Theme.alpha(bg, a));
+            if (h > 0.01f) {
+                AccentTheme.roundedRect(ctx, x + 1, y + 5, 2, height() - 10, 1, Theme.alpha(Theme.CYAN, a * h * 0.9f));
+            }
         }
 
         int textY(int y) { return y + (height() - 8) / 2; }
@@ -286,7 +296,7 @@ public class ModuleSettingsScreen extends Screen {
             int pw = textRenderer.getWidth(label) + 14;
             int pxr = x + w - 8 - pw;
             AccentTheme.roundedRect(ctx, pxr, y + 4, pw, 14, 5,
-                    Theme.alpha(listeningKey ? AccentTheme.PURPLE : AccentTheme.TRACK, a));
+                    Theme.alpha(listeningKey ? AccentTheme.PRIMARY : AccentTheme.TRACK, a));
             text(ctx, label, pxr + 7, y + 7, listeningKey ? 0xFFFFFFFF : AccentTheme.CYAN, a);
         }
 
@@ -354,6 +364,7 @@ public class ModuleSettingsScreen extends Screen {
             int fill = Math.round(tw * shown);
             AccentTheme.gradientBar(ctx, tx, ty, fill, 4, a);
             int kx = MathHelper.clamp(tx + fill - 4, tx - 2, tx + tw - 6);
+            AccentTheme.glow(ctx, kx, ty - 2, 8, 8, 4, Theme.AQUA, a, 2);
             AccentTheme.roundedRect(ctx, kx, ty - 2, 8, 8, 4, Theme.alpha(0xFFFFFFFF, a));
         }
 
@@ -392,7 +403,7 @@ public class ModuleSettingsScreen extends Screen {
             pillX = x + w - 8 - pillW;
             pillY = y + 4;
             AccentTheme.roundedRect(ctx, pillX, pillY, pillW, 14, 5,
-                    Theme.alpha(open ? AccentTheme.PURPLE : AccentTheme.TRACK, a));
+                    Theme.alpha(open ? AccentTheme.PRIMARY : AccentTheme.TRACK, a));
             text(ctx, value, pillX + 7, pillY + 3, open ? 0xFFFFFFFF : AccentTheme.CYAN, a);
             text(ctx, open ? "^" : "v", pillX + pillW - 11, pillY + 3, open ? 0xFFFFFFFF : AccentTheme.TEXT_DIM, a);
         }

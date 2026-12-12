@@ -21,7 +21,7 @@ Client-side utility mod: Freecam, Zoom, Auto Crystal, Fast Crystal, Fast EXP, Fa
   Break Chance, Stop on Kill, Fake Punch, Damage Tick, Anti-Weakness, Particle Chance, Hold To Use, Notifications.
   Default key: none (bind it in the module settings).
 - Not ported: the reference's *Click Simulation* (needs a Mouse accessor and a CPS HUD that CrystalHub does not have).
-- RMB the module in the ClickGUI -> `Advanced GUI` opens the purple/cyan settings screen. Enabled state and all values
+- RMB the module in the ClickGUI -> `Advanced GUI` opens the Ocean-themed (deep blue / cyan / turquoise) settings screen. Enabled state and all values
   are saved in `config/crystalhub.json` (old keys from the previous implementation are ignored).
 - Use it only where server rules allow.
 
