@@ -17,7 +17,8 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.explosion.Explosion;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.RaycastContext;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -165,8 +166,36 @@ public class AutoCrystalModule extends ClientModule {
     private float estimateSelfDamage(Vec3d pos) {
         double distance = mc.player.getPos().distanceTo(pos);
         if (distance > 12.0) return 0f;
-        double exposure = Explosion.getExposure(pos, mc.player);
+        double exposure = exposure(pos);
         double impact = (1.0 - distance / 12.0) * exposure;
         return (float) ((impact * impact + impact) / 2.0 * 7.0 * 12.0 + 1.0);
+    }
+
+    /** Fraction of the player's hitbox that a blast at {@code source} reaches (same grid-raycast idea as vanilla). */
+    private double exposure(Vec3d source) {
+        Box box = mc.player.getBoundingBox();
+        double dx = 1.0 / ((box.maxX - box.minX) * 2.0 + 1.0);
+        double dy = 1.0 / ((box.maxY - box.minY) * 2.0 + 1.0);
+        double dz = 1.0 / ((box.maxZ - box.minZ) * 2.0 + 1.0);
+        double offX = (1.0 - Math.floor(1.0 / dx) * dx) / 2.0;
+        double offZ = (1.0 - Math.floor(1.0 / dz) * dz) / 2.0;
+        if (dx < 0 || dy < 0 || dz < 0) return 1.0;
+
+        int hit = 0, total = 0;
+        for (double x = 0.0; x <= 1.0; x += dx) {
+            for (double y = 0.0; y <= 1.0; y += dy) {
+                for (double z = 0.0; z <= 1.0; z += dz) {
+                    Vec3d point = new Vec3d(
+                            MathHelper.lerp(x, box.minX, box.maxX) + offX,
+                            MathHelper.lerp(y, box.minY, box.maxY),
+                            MathHelper.lerp(z, box.minZ, box.maxZ) + offZ);
+                    HitResult r = mc.world.raycast(new RaycastContext(point, source,
+                            RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, mc.player));
+                    if (r.getType() == HitResult.Type.MISS) hit++;
+                    total++;
+                }
+            }
+        }
+        return total == 0 ? 1.0 : (double) hit / total;
     }
 }
